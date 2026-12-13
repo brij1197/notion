@@ -10,12 +10,13 @@ import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { NoteType } from "@/lib/db/schema";
 import { useCompletion } from "@ai-sdk/react";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 type Props = { note: NoteType };
 
 const TipTapEditor = ({ note }: Props) => {
   const [editorState, setEditorState] = React.useState(
-    note.editorState || `<h1>${note.name}</h1>`
+    note.editorState || `<h1>${escapeHtml(note.name)}</h1>`
   );
   const { complete, completion, error, isLoading } = useCompletion({
     api: "/api/completion",

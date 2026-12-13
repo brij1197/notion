@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// All writes go through the server with the Firebase Admin SDK, which bypasses
+// these rules. Thumbnails are viewed through token download URLs, which also
+// work without a read rule. So clients get no direct access at all.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

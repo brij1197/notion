@@ -2,7 +2,9 @@
 
 import { db } from "@/lib/db";
 import { $notes } from "@/lib/db/schema";
+import { parseNoteName, readJson, MAX_NOTE_NAME_LENGTH } from "@/lib/notes";
 import { generateImage, generateImagePrompt } from "@/lib/openai";
+import { consumeAiQuota } from "@/lib/rateLimit";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
@@ -13,8 +15,22 @@ export async function POST(req: Request) {
   if (!userId) {
     return new NextResponse("unauthorized", { status: 401 });
   }
-  const body = await req.json();
-  const { name } = body;
+
+  const body = await readJson(req);
+  const name = parseNoteName(body.name);
+  if (!name) {
+    return new NextResponse(
+      `Notebook name must be 1 to ${MAX_NOTE_NAME_LENGTH} characters`,
+      { status: 400 }
+    );
+  }
+
+  if (!(await consumeAiQuota(userId, "notebook"))) {
+    return new NextResponse("Daily notebook limit reached, try again tomorrow", {
+      status: 429,
+    });
+  }
+
   const image_description = await generateImagePrompt(name);
   if (!image_description) {
     return new NextResponse("Failed to generate image description", {
@@ -28,8 +44,8 @@ export async function POST(req: Request) {
   const note_ids = await db
     .insert($notes)
     .values({
-      name: name,
-      userId: userId,
+      name,
+      userId,
       imageUrl: image_url,
     })
     .returning({

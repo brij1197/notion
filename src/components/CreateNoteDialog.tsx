@@ -16,9 +16,7 @@ import { Button } from "./ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
-type Props = {};
-
-const CreateNoteDialog = (props: Props) => {
+const CreateNoteDialog = () => {
   const router = useRouter();
   const [input, setInput] = React.useState("");
   const uploadToFirebase = useMutation({
@@ -53,7 +51,13 @@ const CreateNoteDialog = (props: Props) => {
       },
       onError: (error) => {
         console.log(error);
-        window.alert("Failed to create a new notebook");
+        const message =
+          axios.isAxiosError(error) &&
+          typeof error.response?.data === "string" &&
+          error.response.data
+            ? error.response.data
+            : "Failed to create a new notebook";
+        window.alert(message);
       },
     });
   };
@@ -80,6 +84,7 @@ const CreateNoteDialog = (props: Props) => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Name..."
+            maxLength={100}
           />
           <div className="h-4"></div>
           <div className="flex items-center gap-2">
