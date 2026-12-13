@@ -1,8 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
-import { db } from "@/lib/db";
 import React from "react";
-import { $notes } from "@/lib/db/schema";
-import { and, eq } from "drizzle-orm";
+import { getOwnedNote, parseNoteId } from "@/lib/notes";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -11,9 +9,9 @@ import TipTapEditor from "@/components/TipTapEditor";
 import DeleteButton from "@/components/DeleteButton";
 
 type Props = {
-  params: {
+  params: Promise<{
     noteId: string;
-  };
+  }>;
 };
 
 const NotebookPage = async (props: Props) => {
@@ -23,18 +21,16 @@ const NotebookPage = async (props: Props) => {
   }
 
   const params = await props.params;
-  const noteId = params.noteId;
-  const user = clerk.users.getUser(userId);
-
-  const notes = await db
-    .select()
-    .from($notes)
-    .where(and(eq($notes.id, parseInt(noteId)), eq($notes.userId, userId)));
-
-  if (notes.length != 1) {
+  const noteId = parseNoteId(params.noteId);
+  if (noteId === null) {
     return redirect("/dashboard");
   }
-  const note = notes[0];
+  const user = clerk.users.getUser(userId);
+
+  const note = await getOwnedNote(noteId, userId);
+  if (!note) {
+    return redirect("/dashboard");
+  }
   return (
     <div className="min-h-screen grainy p-8">
       <div className="max-w-4xl mx-auto">

@@ -41,23 +41,35 @@ Make sure you have the following installed:
    DATABASE_URL=your-database-url
    OPENAI_API_KEY=your-openai-api-key
    ```
-   **Firebase Credentials**  
-   Add the following Firebase-related environment variables to your `.env` file:  
+   **Firebase Credentials (server only)**  
+   Thumbnails are uploaded from the server with the Firebase Admin SDK. Create a service account
+   (Firebase console > Project settings > Service accounts > Generate new private key) and add:
    ```env
-   FIREBASE_API_KEY=your-firebase-api-key
-   AUTH_DOMAIN=your-auth-domain
-   PROJECT_ID=your-project-id
-   STORAGE_BUCKET=your-storage-bucket
-   MESSAGING_SENDER_ID=your-messaging-sender-id
-   APP_ID=your-app-id
+   FIREBASE_PROJECT_ID=your-project-id
+   FIREBASE_CLIENT_EMAIL=firebase-adminsdk-xxx@your-project-id.iam.gserviceaccount.com
+   FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+   FIREBASE_STORAGE_BUCKET=your-project-id.appspot.com
+   ```
+   Then deploy the locked-down Storage rules in `storage.rules` (paste them into
+   Firebase console > Storage > Rules, or run `firebase deploy --only storage`).
+
+   **Optional AI limits** (per user, defaults shown):
+   ```env
+   AI_COMPLETION_LIMIT_PER_HOUR=30
+   AI_NOTEBOOK_LIMIT_PER_DAY=10
    ```
 
-4. Run the development server:
+4. Create or update the database tables:
+   ```bash
+   npx drizzle-kit push
+   ```
+
+5. Run the development server:
    ```bash
    npm run dev
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+6. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 ## Technologies Used
 

@@ -26,14 +26,15 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^16.4.7",
-    "drizzle-kit": "^0.31.0",
     "drizzle-orm": "^0.45.2",
-    "firebase": "^11.6.0",
+    "firebase-admin": "^14.6.0",
     "lucide-react": "^0.475.0",
-    "next": "15.5.15",
+    "next": "^15.5.29",
     "openai": "^6.10.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "sanitize-html": "^2.18.2",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
     "typewriter-effect": "^2.21.0"
@@ -44,10 +45,29 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/sanitize-html": "^2.16.2",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "^15.2.3",
+    "eslint-config-next": "^15.5.29",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@ai-sdk/provider-utils": {
+      "undici": "^6.29.1"
+    },
+    "next": {
+      "postcss": "^8.5.35"
+    },
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    },
+    "tsx": {
+      "esbuild": "^0.28.2"
+    }
   }
 }

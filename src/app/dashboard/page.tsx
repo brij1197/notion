@@ -9,26 +9,29 @@ import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import React from "react";
 
-type Props = {};
-
-// Checks if a URL belongs exactly to the trusted OpenAI DALL-E image host
-function isTrustedOAIImage(url: string): boolean {
+// Only render thumbnails that were copied into our own Firebase Storage bucket.
+// Temporary OpenAI URLs expire, and any other host is not trusted.
+function isTrustedThumbnail(url: string): boolean {
   try {
-    const { hostname } = new URL(url);
-    return hostname === "oaidalleapiprodscus.blob.core.windows.net";
+    const { protocol, hostname } = new URL(url);
+    return protocol === "https:" && hostname === "firebasestorage.googleapis.com";
   } catch {
     return false;
   }
 }
 
-const DashboardPage = async (props: Props) => {
+const DashboardPage = async () => {
   const { userId } = await auth();
+  if (!userId) {
+    return redirect("/sign-in");
+  }
   const notes = await db
     .select()
     .from($notes)
-    .where(eq($notes.userId, userId!));
+    .where(eq($notes.userId, userId));
 
   return (
     <>
@@ -64,7 +67,7 @@ const DashboardPage = async (props: Props) => {
               return (
                 <a href={`/notebook/${note.id}`} key={note.id}>
                   <div className="border border-stone-300 rounded-lg overflow-hidden flex flex-col hover:shadow-xl transition hover:-translate-y-1">
-                    {note.imageUrl && !isTrustedOAIImage(note.imageUrl) ? (
+                    {note.imageUrl && isTrustedThumbnail(note.imageUrl) ? (
                       <Image
                         src={note.imageUrl}
                         width={400}
